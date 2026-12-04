@@ -1,0 +1,258 @@
+```html
+{% extends "exp_app/base.html" %}
+
+{% block title %}Transactions | Expense Tracker{% endblock %}
+{% block page_heading %}Transactions{% endblock %}
+
+{% block content %}
+
+<style>
+.transactions-page {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.transactions-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.transactions-heading h2 {
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+}
+
+.transactions-heading p {
+    color: #6b7280;
+    margin: 0;
+}
+
+.transaction-card {
+    background: #fff;
+    border: 1px solid #eef0f5;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 8px 25px rgba(17,24,39,.05);
+}
+
+.transaction-table {
+    min-width: 800px;
+    margin-bottom: 0;
+}
+
+.transaction-table thead th {
+    background: #111827;
+    color: white;
+    padding: 15px;
+    font-size: 13px;
+    white-space: nowrap;
+    border: none;
+}
+
+.transaction-table tbody td {
+    padding: 15px;
+    vertical-align: middle;
+    color: #374151;
+    border-bottom: 1px solid #f0f1f5;
+}
+
+.transaction-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.transaction-category {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.transaction-amount {
+    color: #dc2626 !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.add-expense-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    background: #4f46e5;
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
+}
+
+.add-expense-btn:hover {
+    background: #4338ca;
+    color: white;
+}
+
+.action-btn {
+    display: inline-block;
+    padding: 7px 11px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background: #eef2ff;
+    color: #4338ca;
+}
+
+.edit-btn:hover {
+    background: #e0e7ff;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.delete-btn:hover {
+    background: #fecaca;
+}
+
+.empty-state {
+    padding: 55px 15px;
+    text-align: center;
+}
+
+.empty-state-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+@media (max-width: 576px) {
+    .transaction-card {
+        padding: 12px;
+    }
+
+    .transactions-heading {
+        align-items: stretch;
+    }
+
+    .add-expense-btn {
+        width: 100%;
+    }
+}
+</style>
+
+<div class="transactions-page">
+
+    <div class="transactions-heading">
+        <div>
+            <h2>📋 Expense History</h2>
+            <p>View, edit, and manage your recorded expenses.</p>
+        </div>
+
+        <a href="{% url 'add_expense' %}" class="add-expense-btn">
+            + Add Expense
+        </a>
+    </div>
+
+    <div class="transaction-card">
+
+        {% if expenses %}
+
+        <div class="table-responsive">
+            <table class="table table-hover transaction-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="text-end">Amount</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td class="text-nowrap">
+                            {{ expense.date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            <span class="transaction-category">
+                                {{ expense.category.name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ expense.description|default:"—" }}
+                        </td>
+
+                        <td class="transaction-amount text-end">
+                            ₹{{ expense.amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'edit_expense' expense.id %}"
+                                   class="action-btn edit-btn">
+                                    ✏️ Edit
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'delete_expense' expense.id %}"
+                                      onsubmit="return confirm('Are you sure you want to delete this expense?');">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                            class="action-btn delete-btn">
+                                        🗑 Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-state-icon">📄</div>
+            <h4>No expenses yet</h4>
+            <p class="text-muted">
+                Start recording expenses to see your transaction history.
+            </p>
+            <a href="{% url 'add_expense' %}" class="add-expense-btn">
+                + Add Your First Expense
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'welcome' %}" class="text-decoration-none">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

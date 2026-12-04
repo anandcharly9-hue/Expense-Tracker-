@@ -1,0 +1,661 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+          rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar: 245px;
+            --ink: #202522;
+            --muted: #89918b;
+            --green: #b7ed70;
+            --green-dark: #426b25;
+            --surface: #ffffff;
+            --page: #f5f7f4;
+            --line: #edf0ec;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--page);
+            color: var(--ink);
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        a { text-decoration: none; }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--sidebar);
+            padding: 26px 17px;
+            background: var(--surface);
+            border-right: 1px solid var(--line);
+            z-index: 1050;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 2px 9px 30px;
+            color: var(--ink);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--green);
+            color: #25351c;
+        }
+
+        .nav-label {
+            margin: 15px 10px 10px;
+            color: #a2a9a3;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            color: #777f79;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background .2s, color .2s;
+        }
+
+        .sidebar .nav-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: #eff9e5;
+            color: #426b25;
+        }
+
+        .sidebar-bottom { margin-top: auto; }
+
+        .help-card {
+            padding: 16px 14px;
+            margin: 22px 0 14px;
+            background: #f6f8f5;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+        }
+
+        .help-card p {
+            margin: 7px 0 12px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .help-card a {
+            color: #426b25;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .user-mini {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 7px 0;
+            border-top: 1px solid var(--line);
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 37px;
+            height: 37px;
+            flex: 0 0 37px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #e7eddf;
+            color: #466438;
+            font-weight: 800;
+        }
+
+        .user-mini strong {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 12px;
+        }
+
+        .user-mini small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .main {
+            min-height: 100vh;
+            margin-left: var(--sidebar);
+            padding: 25px 32px 35px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .breadcrumb-text {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 7px;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: clamp(22px, 2.3vw, 29px);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 190px;
+            padding: 10px 12px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .top-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: white;
+            color: #555e57;
+        }
+
+        .mobile-header { display: none; }
+
+        .content-section { min-width: 0; }
+
+        .panel, .stat-card, .action-card {
+            background: white;
+            border: 1px solid #edf0eb;
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(31, 48, 30, .025);
+        }
+
+        .panel { padding: 22px; }
+        .stat-card { padding: 20px; min-height: 145px; }
+        .action-card { padding: 22px; height: 100%; transition: .2s; }
+        .action-card:hover { transform: translateY(-3px); }
+
+        .section-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .section-subtitle {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .stat-label {
+            color: #808981;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            margin: 13px 0 9px;
+            font-size: clamp(22px, 2.2vw, 30px);
+            font-weight: 800;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            font-size: 17px;
+        }
+
+        .icon-green { background: #eff9e5; color: #54802e; }
+        .icon-red { background: #fff0ed; color: #d76b5b; }
+        .icon-blue { background: #edf4ff; color: #547cb7; }
+
+        .stat-note { color: var(--muted); font-size: 10px; }
+        .positive { color: #54802e; font-weight: 700; }
+        .negative { color: #cf6b5b; font-weight: 700; }
+
+        .action-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 9px;
+            background: #202b20;
+            color: white;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .action-btn:hover { background: #3d5036; color: white; }
+
+        .action-btn-light {
+            background: #eff9e5;
+            color: #426b25;
+        }
+
+        .action-btn-light:hover {
+            background: #e1f2d2;
+            color: #36551f;
+        }
+
+        .chart-area {
+            height: 220px;
+            display: flex;
+            align-items: stretch;
+            gap: 14px;
+            padding-top: 22px;
+        }
+
+        .chart-y {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 24px;
+            color: #9ba29c;
+            font-size: 9px;
+        }
+
+        .chart-bars {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-around;
+            gap: 8px;
+            border-bottom: 1px solid var(--line);
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent 47px,
+                #f0f2ee 48px
+            );
+        }
+
+        .chart-day {
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .bar-pair {
+            width: min(34px, 90%);
+            height: calc(100% - 25px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+        }
+
+        .bar {
+            width: 45%;
+            min-height: 3px;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .bar-income { background: #b7ed70; }
+        .bar-expense { background: #f3b77e; }
+
+        .chart-day small {
+            padding-bottom: 7px;
+            color: #929a93;
+            font-size: 9px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: #7e867f;
+            font-size: 10px;
+        }
+
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 3px; }
+
+        .progress {
+            height: 7px;
+            background: #edf0eb;
+            border-radius: 10px;
+        }
+
+        .progress-bar { background: #b7ed70; border-radius: 10px; }
+
+        .transaction-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 0;
+            border-bottom: 1px solid #f0f2ef;
+        }
+
+        .transaction-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+        .transaction-icon {
+            width: 39px;
+            height: 39px;
+            flex: 0 0 39px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #f3f6f0;
+            color: #58744a;
+        }
+
+        .transaction-info { flex: 1; min-width: 0; }
+        .transaction-info strong { display: block; font-size: 11px; }
+        .transaction-info small { color: var(--muted); font-size: 10px; }
+        .transaction-amount { white-space: nowrap; font-size: 11px; font-weight: 750; }
+
+        .category-pill {
+            display: inline-block;
+            padding: 8px 11px;
+            margin: 3px;
+            border: 1px solid #edf0eb;
+            border-radius: 9px;
+            background: #fafbf9;
+            color: #5d665e;
+            font-size: 11px;
+        }
+
+        .form-control, .form-select {
+            min-height: 45px;
+            border-color: #e6eae4;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #9bc66c;
+            box-shadow: 0 0 0 3px rgba(183, 237, 112, .2);
+        }
+
+        .page-card {
+            padding: 25px;
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+        }
+
+        .alert { border-radius: 11px; font-size: 12px; }
+
+        @media (max-width: 1100px) {
+            :root { --sidebar: 220px; }
+            .main { padding: 23px 22px; }
+            .search-box { width: 150px; }
+            .stat-card { padding: 16px; }
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 17px; }
+
+            .mobile-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .mobile-brand {
+                display: flex;
+                align-items: center;
+                gap: 9px;
+                color: var(--ink);
+                font-weight: 800;
+            }
+
+            .mobile-menu-btn {
+                width: 40px;
+                height: 40px;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                background: white;
+            }
+
+            .mobile-menu {
+                display: none;
+                padding: 10px;
+                margin-bottom: 20px;
+                background: white;
+                border: 1px solid var(--line);
+                border-radius: 13px;
+            }
+
+            .mobile-menu.show { display: block; }
+
+            .mobile-menu a {
+                display: block;
+                padding: 11px;
+                color: #687168;
+                border-radius: 8px;
+                font-size: 12px;
+            }
+
+            .mobile-menu a:hover { background: #eff9e5; color: #426b25; }
+            .topbar { margin-bottom: 22px; }
+            .search-box { display: none; }
+        }
+
+        @media (max-width: 575px) {
+            .main { padding: 13px; }
+            .topbar { align-items: flex-start; }
+            .top-actions { gap: 7px; }
+            .top-icon { width: 34px; height: 34px; }
+            .panel { padding: 16px; }
+            .stat-card { min-height: 120px; }
+            .stat-value { font-size: 23px; }
+            .chart-area { height: 185px; gap: 7px; }
+            .chart-bars { gap: 3px; }
+            .bar-pair { width: 24px; }
+            .chart-day small { font-size: 8px; }
+            .page-card { padding: 17px; }
+            .hide-small { display: none; }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="{% url 'welcome' %}">
+            <span class="brand-icon"><i class="fa-solid fa-wallet"></i></span>
+            ExpenseFlow
+        </a>
+
+        <div class="nav-label">Workspace</div>
+        <a class="nav-link {% if request.resolver_match.url_name == 'welcome' %}active{% endif %}"
+           href="{% url 'welcome' %}">
+            <i class="fa-solid fa-chart-pie"></i> Dashboard
+        </a>
+
+        <div class="nav-label">Money management</div>
+        <a class="nav-link {% if request.resolver_match.url_name == 'add_income' %}active{% endif %}"
+           href="{% url 'add_income' %}">
+            <i class="fa-solid fa-circle-plus"></i> Add Income
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'add_expense' %}active{% endif %}"
+           href="{% url 'add_expense' %}">
+            <i class="fa-solid fa-arrow-trend-down"></i> Add Expense
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'add_category' %}active{% endif %}"
+           href="{% url 'add_category' %}">
+            <i class="fa-solid fa-tags"></i> Categories
+        </a>
+        <a class="nav-link {% if request.resolver_match.url_name == 'expenses' %}active{% endif %}"
+           href="{% url 'expenses' %}">
+            <i class="fa-solid fa-clock-rotate-left"></i> Transactions
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="help-card">
+                <i class="fa-solid fa-lightbulb"></i>
+                <strong class="d-block mt-2" style="font-size:12px">Smart money habits</strong>
+                <p>Keep track of your spending and make every rupee count.</p>
+                <a href="{% url 'expenses' %}">View transactions →</a>
+            </div>
+
+            <div class="user-mini">
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+                <div style="min-width:0;flex:1">
+                    <strong>{{ request.user.first_name|default:request.user.username }}</strong>
+                    <small>Personal account</small>
+                </div>
+                <a href="{% url 'logout' %}" class="text-secondary" title="Logout">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="mobile-header">
+            <a class="mobile-brand" href="{% url 'welcome' %}">
+                <span class="brand-icon"><i class="fa-solid fa-wallet"></i></span>
+                ExpenseFlow
+            </a>
+            <button class="mobile-menu-btn" id="mobileMenuBtn"
+                    type="button" aria-label="Toggle navigation"
+                    aria-expanded="false" aria-controls="mobileMenu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+       
+
+        <header class="topbar">
+            <div>
+                <div class="breadcrumb-text">
+                    Workspace <i class="fa-solid fa-chevron-right mx-1"></i>
+                    {% block breadcrumb %}Overview{% endblock %}
+                </div>
+                <h1 class="page-title">{% block page_heading %}Dashboard{% endblock %}</h1>
+                <div class="section-subtitle">
+                    Welcome back, {{ request.user.first_name|default:request.user.username }}!
+                    Here's your financial overview.
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Manage your money</span>
+                </div>
+                <a class="top-icon" href="{% url 'expenses' %}" title="Transactions">
+                    <i class="fa-regular fa-bell"></i>
+                </a>
+                <div class="avatar">
+                    {{ request.user.username|first|upper }}
+                </div>
+            </div>
+        </header>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                     role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <section class="content-section">
+            {% block content %}{% endblock %}
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const menuButton = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        if (menuButton && mobileMenu) {
+            menuButton.addEventListener('click', function () {
+                const isOpen = mobileMenu.classList.toggle('show');
+                menuButton.setAttribute('aria-expanded', String(isOpen));
+                menuButton.innerHTML = isOpen
+                    ? '<i class="fa-solid fa-xmark"></i>'
+                    : '<i class="fa-solid fa-bars"></i>';
+            });
+        }
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

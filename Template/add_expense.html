@@ -1,0 +1,460 @@
+
+{% extends "exp_app/base.html" %}
+
+{% block title %}Add Expense | Expense Tracker{% endblock %}
+{% block page_heading %}Add New Expense{% endblock %}
+
+{% block content %}
+
+<style>
+    .expense-wrapper {
+        max-width: 850px;
+        margin: 10px auto;
+        padding: 15px;
+    }
+
+    .expense-card {
+        background: #ffffff;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid #e9edf5;
+        box-shadow: 0 10px 35px rgba(30, 41, 59, 0.06);
+    }
+
+    .expense-header {
+        background: linear-gradient(135deg, #334155, #0f172a);
+        color: white;
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .expense-icon {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        font-size: 28px;
+    }
+
+    .expense-header h2 {
+        font-size: 25px;
+        font-weight: 700;
+        margin: 0 0 7px;
+    }
+
+    .expense-header p {
+        margin: 0;
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .expense-form {
+        padding: 32px;
+    }
+
+    .expense-form .form-label {
+        display: block;
+        color: #334155;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+    .expense-input {
+        position: relative;
+    }
+
+    .expense-input > i {
+        position: absolute;
+        top: 50%;
+        left: 15px;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 17px;
+        pointer-events: none;
+    }
+
+    .expense-form input,
+    .expense-form select,
+    .expense-form textarea {
+        display: block;
+        width: 100%;
+        min-height: 50px;
+        padding: 12px 15px 12px 44px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        color: #1e293b;
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .expense-form textarea {
+        min-height: 110px;
+        resize: vertical;
+        padding-top: 14px;
+    }
+
+    .expense-form input:focus,
+    .expense-form select:focus,
+    .expense-form textarea:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
+    }
+
+    .expense-form textarea + .field-help {
+        margin-top: 8px;
+    }
+
+    .field-help {
+        display: block;
+        margin-top: 8px;
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .expense-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 26px;
+    }
+
+    .expense-info-icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        font-size: 20px;
+    }
+
+    .expense-info strong {
+        display: block;
+        color: #334155;
+        font-size: 14px;
+        margin-bottom: 4px;
+    }
+
+    .expense-info span {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .save-expense {
+        flex: 1;
+        min-height: 49px;
+        background: #4f46e5;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 13px 18px;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .save-expense:hover:not(:disabled) {
+        background: #3730a3;
+        color: #fff;
+        transform: translateY(-1px);
+        box-shadow: 0 7px 18px rgba(79, 70, 229, 0.18);
+    }
+
+    .save-expense:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    .expense-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .back-dashboard {
+        min-height: 49px;
+        padding: 0 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s ease;
+    }
+
+    .back-dashboard:hover {
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    .expense-note {
+        display: flex;
+        gap: 9px;
+        margin-top: 22px;
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .expense-note i {
+        color: #4f46e5;
+        font-size: 16px;
+    }
+
+    .expense-form .alert {
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    .errorlist {
+        padding-left: 18px;
+        margin: 8px 0 0;
+        color: #dc2626;
+        font-size: 13px;
+    }
+
+    @media (max-width: 576px) {
+        .expense-wrapper {
+            padding: 5px;
+            margin: 5px auto;
+        }
+
+        .expense-header {
+            padding: 22px 20px;
+            gap: 13px;
+        }
+
+        .expense-icon {
+            width: 49px;
+            height: 49px;
+            min-width: 49px;
+            font-size: 23px;
+            border-radius: 13px;
+        }
+
+        .expense-header h2 {
+            font-size: 21px;
+        }
+
+        .expense-header p {
+            font-size: 12px;
+        }
+
+        .expense-form {
+            padding: 23px 20px;
+        }
+
+        .expense-actions {
+            flex-direction: column;
+        }
+
+        .save-expense,
+        .back-dashboard {
+            width: 100%;
+            flex: auto;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="expense-wrapper">
+        <div class="expense-card">
+
+            <!-- Header -->
+            <div class="expense-header">
+                <div class="expense-icon">
+                    <i class="bi bi-credit-card-2-front"></i>
+                </div>
+
+                <div>
+                    <h2>Add New Expense</h2>
+                    <p>Record your spending and keep track of your money.</p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="expense-form">
+
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                         role="alert">
+                        {{ message }}
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert"
+                                aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+
+                <div class="expense-info">
+                    <div class="expense-info-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+
+                    <div>
+                        <strong>Keep your spending organized</strong>
+                        <span>
+                            Choose a category and enter the details of your expense.
+                        </span>
+                    </div>
+                </div>
+
+                {% if form.fields.category.queryset.count == 0 %}
+                    <div class="alert alert-warning" role="alert">
+                        <strong>
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            No categories found!
+                        </strong>
+
+                        <p class="mb-3 mt-2">
+                            Create a category before adding an expense.
+                        </p>
+
+                        <a href="{% url 'add_category' %}"
+                           class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-plus-circle me-1"></i>
+                            Add Category
+                        </a>
+                    </div>
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'add_expense' %}"
+                      class="expense-form-inner">
+
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Category -->
+                    <div class="mb-4">
+                        <label for="{{ form.category.id_for_label }}"
+                               class="form-label">
+                            Expense Category
+                        </label>
+
+                        <div class="expense-input">
+                            <i class="bi bi-tag"></i>
+                            {{ form.category }}
+                        </div>
+
+                        {% for error in form.category.errors %}
+                            <div class="text-danger small mt-2">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <small class="field-help">
+                            Select the category that best matches this expense.
+                        </small>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label for="{{ form.description.id_for_label }}"
+                               class="form-label">
+                            Description
+                        </label>
+
+                        <div class="expense-input">
+                            <i class="bi bi-card-text"></i>
+                            {{ form.description }}
+                        </div>
+
+                        {% for error in form.description.errors %}
+                            <div class="text-danger small mt-2">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <small class="field-help">
+                            Example: groceries, transport, electricity bill.
+                        </small>
+                    </div>
+
+                    <!-- Amount -->
+                    <div class="mb-3">
+                        <label for="{{ form.amount.id_for_label }}"
+                               class="form-label">
+                            Amount (₹)
+                        </label>
+
+                        <div class="expense-input">
+                            <i class="bi bi-currency-rupee"></i>
+                            {{ form.amount }}
+                        </div>
+
+                        {% for error in form.amount.errors %}
+                            <div class="text-danger small mt-2">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+
+                        <small class="field-help">
+                            Enter the amount you spent.
+                        </small>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="expense-actions">
+                        <button type="submit"
+                                class="btn save-expense"
+                                {% if form.fields.category.queryset.count == 0 %}
+                                    disabled
+                                {% endif %}>
+                            <i class="bi bi-check-circle me-2"></i>
+                            Save Expense
+                        </button>
+
+                        <a href="{% url 'welcome' %}"
+                           class="back-dashboard">
+                            <i class="bi bi-arrow-left"></i>
+                            Dashboard
+                        </a>
+                    </div>
+                </form>
+
+                <div class="expense-note">
+                    <i class="bi bi-info-circle"></i>
+                    <span>
+                        Check the category and amount before saving.
+                        Your expense will be recorded using your account.
+                    </span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,673 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Tracker | Manage Your Money</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --background: #f5f7fb;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e9edf5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 35px 18px;
+        }
+
+        .hero-box {
+            width: 100%;
+            max-width: 1150px;
+            padding: 48px;
+            background: #fff;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 26px;
+            box-shadow: 0 18px 55px rgba(31, 41, 55, 0.07);
+        }
+
+        /* Brand */
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.6px;
+        }
+
+        .brand-icon {
+            width: 45px;
+            height: 45px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #eeedff;
+            color: var(--primary);
+            border-radius: 14px;
+            font-size: 24px;
+        }
+
+        /* Hero section */
+
+        .hero-content {
+            padding: 28px 0;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eeedff;
+            color: var(--primary);
+            padding: 9px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5vw, 58px);
+            line-height: 1.13;
+            font-weight: 800;
+            letter-spacing: -2px;
+            color: var(--text);
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: var(--primary);
+        }
+
+        .hero-description {
+            max-width: 510px;
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.8;
+        }
+
+        .btn-main,
+        .btn-outline-main {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            min-height: 49px;
+            padding: 12px 23px;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all 0.25s ease;
+        }
+
+        .btn-main {
+            color: white;
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: 0 7px 18px rgba(79, 70, 229, 0.18);
+        }
+
+        .btn-main:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline-main {
+            color: var(--primary);
+            border: 1px solid #d8d5ff;
+            background: white;
+        }
+
+        .btn-outline-main:hover {
+            background: #f4f3ff;
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .trust-note {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Financial overview card */
+
+        .overview-card {
+            padding: 27px;
+            border: 1px solid var(--border);
+            border-radius: 21px;
+            background: #fff;
+            box-shadow: 0 12px 35px rgba(31, 41, 55, 0.06);
+        }
+
+        .overview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 23px;
+        }
+
+        .overview-header h4 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .overview-icon {
+            width: 43px;
+            height: 43px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eeedff;
+            color: var(--primary);
+            border-radius: 13px;
+            font-size: 21px;
+        }
+
+        .balance-panel {
+            background: linear-gradient(135deg, #4f46e5, #7168f5);
+            color: #fff;
+            padding: 23px;
+            border-radius: 17px;
+            margin-bottom: 24px;
+            overflow-wrap: anywhere;
+        }
+
+        .balance-panel .balance-label {
+            color: #e3e1ff;
+            font-size: 14px;
+        }
+
+        .balance-panel h2 {
+            font-size: clamp(27px, 3vw, 35px);
+            font-weight: 800;
+            margin: 9px 0;
+        }
+
+        .balance-panel small {
+            color: #e3e1ff;
+        }
+
+        .money-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .money-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .money-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .money-icon {
+            width: 41px;
+            height: 41px;
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 19px;
+        }
+
+        .income-icon {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .expense-icon {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .money-label span {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .money-label strong {
+            font-size: 14px;
+        }
+
+        .money-amount {
+            font-size: 16px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .income-text {
+            color: #15803d;
+        }
+
+        .expense-text {
+            color: #dc2626;
+        }
+
+        /* Feature cards */
+
+        .section-heading {
+            font-size: 23px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .section-subtitle {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .feature-card {
+            height: 100%;
+            padding: 24px;
+            background: #f9faff;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            transition: transform 0.25s ease,
+                        box-shadow 0.25s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(31, 41, 55, 0.06);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            font-size: 23px;
+            margin-bottom: 18px;
+        }
+
+        .feature-card h5 {
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .feature-purple {
+            background: #eeedff;
+            color: #4f46e5;
+        }
+
+        .feature-green {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .feature-orange {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+
+        /* Footer */
+
+        .footer {
+            border-top: 1px solid var(--border);
+            margin-top: 38px;
+            padding-top: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Responsive layout */
+
+        @media (max-width: 991px) {
+            .hero-box {
+                padding: 35px;
+            }
+
+            .hero-content {
+                padding-top: 20px;
+            }
+
+            .overview-card {
+                max-width: 600px;
+                margin: 10px auto 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero {
+                padding: 14px 10px;
+            }
+
+            .hero-box {
+                padding: 25px 18px;
+                border-radius: 20px;
+            }
+
+            .brand {
+                font-size: 19px;
+                margin-bottom: 15px;
+            }
+
+            .brand-icon {
+                width: 40px;
+                height: 40px;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+                letter-spacing: -1.4px;
+            }
+
+            .hero-description {
+                font-size: 15px;
+            }
+
+            .hero-buttons {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .hero-buttons a {
+                width: 100%;
+                margin: 0 !important;
+            }
+
+            .overview-card {
+                padding: 19px;
+            }
+
+            .balance-panel {
+                padding: 19px;
+            }
+
+            .money-amount {
+                font-size: 14px;
+            }
+
+            .feature-card {
+                padding: 21px;
+            }
+
+            .footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="hero">
+    <main class="hero-box">
+
+        <!-- Brand -->
+        <div class="brand mb-4">
+            <span class="brand-icon">
+                <i class="bi bi-wallet2"></i>
+            </span>
+            <span>Expense Tracker</span>
+        </div>
+
+        <!-- Main section -->
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-7">
+                <section class="hero-content">
+
+                    <div class="eyebrow">
+                        <i class="bi bi-stars"></i>
+                        SIMPLE PERSONAL FINANCE
+                    </div>
+
+                    <h1>
+                        Manage Your Money
+                        <span>Smarter.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Take control of your finances in one place.
+                        Track your income, record daily expenses and
+                        understand your balance with your personal
+                        Expense Tracker.
+                    </p>
+
+                    <div class="hero-buttons mt-4">
+                        <a href="{% url 'login' %}" class="btn-main me-2">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Login
+                        </a>
+
+                        <a href="{% url 'register' %}"
+                           class="btn-outline-main">
+                            <i class="bi bi-person-plus"></i>
+                            Create Account
+                        </a>
+                    </div>
+
+                    <p class="trust-note mt-4 mb-0">
+                        <i class="bi bi-shield-check text-success"></i>
+                        Organize your personal finances with ease.
+                    </p>
+
+                </section>
+            </div>
+
+            <!-- Financial overview -->
+            <div class="col-lg-5">
+                <section class="overview-card">
+
+                    <div class="overview-header">
+                        <div>
+                            <h4>Financial Overview</h4>
+                            <small class="text-muted">
+                                Your money at a glance
+                            </small>
+                        </div>
+
+                        <div class="overview-icon">
+                            <i class="bi bi-bar-chart-line"></i>
+                        </div>
+                    </div>
+
+                    <div class="balance-panel">
+                        <div class="balance-label">
+                            Available Balance
+                        </div>
+
+                        <h2>₹16,500.00</h2>
+
+                        <small>
+                            <i class="bi bi-check-circle"></i>
+                            Track your financial health
+                        </small>
+                    </div>
+
+                    <div class="money-row">
+                        <div class="money-label">
+                            <div class="money-icon income-icon">
+                                <i class="bi bi-arrow-down-left"></i>
+                            </div>
+
+                            <div>
+                                <span>Total Income</span>
+                                <strong>Money received</strong>
+                            </div>
+                        </div>
+
+                        <div class="money-amount income-text">
+                            ₹25,000
+                        </div>
+                    </div>
+
+                    <div class="money-row">
+                        <div class="money-label">
+                            <div class="money-icon expense-icon">
+                                <i class="bi bi-arrow-up-right"></i>
+                            </div>
+
+                            <div>
+                                <span>Total Expenses</span>
+                                <strong>Money spent</strong>
+                            </div>
+                        </div>
+
+                        <div class="money-amount expense-text">
+                            ₹8,500
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+
+        </div>
+
+        <!-- Features -->
+        <section class="mt-5">
+
+            <div class="mb-4">
+                <h3 class="section-heading">
+                    Everything you need to manage money
+                </h3>
+
+                <p class="section-subtitle mb-0">
+                    Stay organized and make better financial decisions.
+                </p>
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon feature-green">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+
+                        <h5>Track Income</h5>
+
+                        <p>
+                            Record your income sources and keep track
+                            of the money you receive.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon feature-orange">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+
+                        <h5>Manage Expenses</h5>
+
+                        <p>
+                            Record daily spending and organize expenses
+                            using your own categories.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon feature-purple">
+                            <i class="bi bi-pie-chart"></i>
+                        </div>
+
+                        <h5>Monitor Balance</h5>
+
+                        <p>
+                            Understand how much money remains after
+                            accounting for your expenses.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <span>
+                © {% now "Y" %} Expense Tracker
+            </span>
+
+            <span>
+                Manage your money. Plan your future.
+            </span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
